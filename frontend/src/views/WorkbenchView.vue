@@ -60,6 +60,15 @@
             >
               {{ action }}
             </button>
+            <button
+              v-if="meta.key === 'bearing_capacity'"
+              class="link"
+              type="button"
+              :data-testid="`evidence-${row.id}`"
+              @click="openEvidence(row)"
+            >
+              测试凭据
+            </button>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -86,6 +95,14 @@
       </form>
     </div>
 
+    <EvidencePanel
+      v-if="evidenceTarget"
+      :open="true"
+      :analysis="evidenceTarget"
+      @close="evidenceTarget = null"
+      @submitted="reload"
+    />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -96,6 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import EvidencePanel from '@/components/EvidencePanel.vue'
 import {
   createEntry,
   downloadEntries,
@@ -115,6 +133,7 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const evidenceTarget = ref<EntryRow | null>(null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -165,7 +184,17 @@ async function submitCreate() {
   }
 }
 
+function openEvidence(row: EntryRow) {
+  errorMessage.value = ''
+  evidenceTarget.value = row
+}
+
 async function runAction(action: string, row: EntryRow) {
+  // 承载力提交结果必须在凭据面板中关联持力层测试，不允许直接提交。
+  if (meta.key === 'bearing_capacity' && action === '提交结果') {
+    openEvidence(row)
+    return
+  }
   errorMessage.value = ''
   try {
     const result = await applyAction(meta.key, Number(row.id), action)

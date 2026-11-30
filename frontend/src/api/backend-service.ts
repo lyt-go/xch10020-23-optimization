@@ -1,6 +1,13 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  EvidenceQuery,
+  EvidenceReceipt,
+  OverviewResult,
+  PageResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -38,11 +45,42 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  evidenceIds?: number[],
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, evidence_ids: evidenceIds }),
   })
+  return await response.json()
+}
+
+export async function queryEvidence(
+  analysisId: number,
+  criteria: EvidenceQuery,
+): Promise<EvidenceReceipt> {
+  const response = await request(`/api/bearing_capacity/${analysisId}/evidence/query`, {
+    method: 'POST',
+    body: JSON.stringify(criteria),
+  })
+  if (!response.ok) throw new Error((await response.json()).detail ?? '凭据检索失败')
+  return await response.json()
+}
+
+export async function reviewEvidence(
+  analysisId: number,
+  evidenceIds?: number[],
+): Promise<EvidenceReceipt> {
+  const response = await request(`/api/bearing_capacity/${analysisId}/evidence/review`, {
+    method: 'POST',
+    body: JSON.stringify({ evidence_ids: evidenceIds ?? null }),
+  })
+  if (!response.ok) throw new Error((await response.json()).detail ?? '复核标记失败')
+  return await response.json()
+}
+
+export async function loadEvidence(analysisId: number): Promise<EvidenceReceipt> {
+  const response = await request(`/api/bearing_capacity/${analysisId}/evidence`)
+  if (!response.ok) throw new Error((await response.json()).detail ?? '凭据回取失败')
   return await response.json()
 }
 

@@ -251,3 +251,21 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 承载力分析的测试凭据面板 */
+.evidence-modal { width: min(960px, 100%); }
+.evidence-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.evidence-head h3 { margin: 0; }
+.evidence-query { margin-top: 12px; }
+.evidence-table .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-new { background: #fef9c3; color: #854d0e; }
+.badge-bad { background: #fee2e2; color: #991b1b; }
+.badge-muted { background: #f1f5f9; color: #475569; }
+.reason-text { margin: 4px 0 0; color: #b42318; font-size: 12px; max-width: 260px; }
+.receipt-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+.frozen-banner { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; font-size: 13px; color: #334155; margin: 10px 0; }
+.boundary-list { margin: 10px 0 0; padding-left: 18px; color: #854d0e; font-size: 12px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
